@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#04080f">
+<!-- Refuse to run inside another site's frame (clickjacking); GitHub Pages can't send X-Frame-Options. -->
+<style id="antiframe">html{display:none!important}</style>
+<script>if (window.self === window.top) { document.getElementById("antiframe").remove(); } else { window.top.location = window.self.location; }</script>
+<title>Jarvis Ops</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* Layout: a flight-ops console. Status core + briefing up top, four system gauges, then
+   alerts / pipeline / prospects / threats / systems panels on a 12-column grid that stacks on phones.
+   Single deliberate dark look (a HUD), colors carried by tokens. */
+:root {
+  --void: #04080f;            /* page */
+  --deck: #07111d;            /* panel fill */
+  --deck-2: #0b1a2b;          /* raised */
+  --line: rgba(98, 214, 232, 0.22);
+  --line-strong: rgba(98, 214, 232, 0.55);
+  --cyan: #62d6e8;            /* primary signal */
+  --cyan-hot: #a6f4ff;
+  --blue: #3b8cff;
+  --ok: #3df2b0;              /* semantic */
+  --warn: #ffb547;
+  --crit: #ff4d5e;
+  --ink: #d6f3f8;             /* text */
+  --ink-2: #8fb3c2;
+  --ink-3: #587687;
+  --display: "Share Tech Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --text: "Fira Code", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --glow: 0 0 12px rgba(98, 214, 232, 0.35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(59, 140, 255, 0.12), transparent 60%),
+    radial-gradient(800px 500px at 100% 100%, rgba(98, 214, 232, 0.06), transparent 60%),
+    var(--void);
+  color: var(--ink);
+  font: 14px/1.55 var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before { /* faint engineering grid */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(98, 214, 232, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(98, 214, 232, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+}
+:focus-visible { outline: 2px solid var(--cyan-hot); outline-offset: 2px; }
+button, input { font: inherit; color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap {
+  position: relative; z-index: 1; max-width: 1320px; margin: 0 auto;
+  padding-block: max(20px, env(safe-area-inset-top, 0px)) 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.label { font-family: var(--display); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.num { font-family: var(--display); font-variant-numeric: tabular-nums; }
+
+/* ---------- Lock screen ---------- */
+#lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; position: relative; z-index: 1; }
+.lock-card { width: min(420px, 100%); text-align: center; }
+.lock-ring { width: 180px; height: 180px; margin: 0 auto 8px; display: block; }
+.lock-ring .spin { transform-origin: 90px 90px; animation: spin 24s linear infinite; }
+.lock-ring .spin-r { transform-origin: 90px 90px; animation: spin 36s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.wordmark { font-family: var(--display); font-size: 34px; letter-spacing: 0.42em; margin: 0 0 4px 0.42em; color: var(--cyan-hot); text-shadow: var(--glow); }
+.lock-sub { color: var(--ink-2); margin: 0 0 24px; }
+.field { display: flex; border: 1px solid var(--line-strong); background: rgba(7, 17, 29, 0.8); }
+.field input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; background: transparent; letter-spacing: 0.05em; }
+.field input:focus-visible { outline: none; }
+.field:focus-within { box-shadow: 0 0 0 1px var(--cyan), var(--glow); }
+.btn {
+  min-height: 48px; padding: 0 18px; border: 1px solid var(--cyan); background: rgba(98, 214, 232, 0.12);
+  color: var(--cyan-hot); font-family: var(--display); letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer;
+  transition: background-color .2s, box-shadow .2s;
+}
+.btn:hover { background: rgba(98, 214, 232, 0.22); box-shadow: var(--glow); }
+.btn[disabled] { opacity: .5; cursor: progress; }
+.field .btn { border-width: 0 0 0 1px; }
+.lock-opts { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; color: var(--ink-2); }
+.lock-opts input { width: 18px; height: 18px; accent-color: var(--cyan); }
+.lock-msg { min-height: 1.6em; margin-top: 12px; color: var(--warn); }
+.lock-foot { margin-top: 28px; color: var(--ink-3); font-size: 12px; }
+
+/* ---------- Header ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 14px; }
+.brand .wordmark { font-size: 24px; margin: 0; letter-spacing: 0.36em; }
+.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.clock { font-family: var(--display); font-size: 18px; color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid currentColor; font-family: var(--display); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.chip[data-s="nominal"] { color: var(--ok); }
+.chip[data-s="attention"] { color: var(--warn); }
+.chip[data-s="urgent"] { color: var(--crit); }
+.ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--ink-2); min-height: 36px; padding: 0 12px; font-family: var(--display); letter-spacing: .12em; text-transform: uppercase; font-size: 11px; cursor: pointer; }
+.ghost:hover { color: var(--cyan-hot); border-color: var(--cyan); }
+.stale { color: var(--warn); }
+
+/* ---------- Panels ---------- */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.panel {
+  position: relative; background: linear-gradient(180deg, rgba(11, 26, 43, 0.72), rgba(7, 17, 29, 0.72));
+  border: 1px solid var(--line); padding: 16px 18px 18px; min-width: 0;
+}
+.panel::before, .panel::after { /* targeting brackets */
+  content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--cyan); pointer-events: none;
+}
+.panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.ph h2 { margin: 0; font: 400 13px var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--cyan-hot); }
+.c-12 { grid-column: span 12; } .c-8 { grid-column: span 8; } .c-7 { grid-column: span 7; } .c-6 { grid-column: span 6; }
+.c-5 { grid-column: span 5; } .c-4 { grid-column: span 4; } .c-3 { grid-column: span 3; }
+@media (max-width: 1080px) { .c-8, .c-7, .c-6, .c-5, .c-4 { grid-column: span 12; } .c-3 { grid-column: span 6; } }
+@media (max-width: 560px) { .c-3 { grid-column: span 12; } .grid { gap: 12px; } .panel { padding: 14px; } }
+
+/* Core */
+.core-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: center; }
+@media (max-width: 760px) { .core-wrap { grid-template-columns: 1fr; } }
+.core { width: 100%; max-width: 300px; aspect-ratio: 1; margin: 0 auto; display: block; overflow: visible; }
+.core .r1 { transform-origin: 150px 150px; animation: spin 60s linear infinite; }
+.core .r2 { transform-origin: 150px 150px; animation: spin 90s linear infinite reverse; }
+.core-text { font-family: var(--display); fill: var(--ink); text-anchor: middle; }
+.briefing { font-size: 15px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; min-height: 6em; }
+.briefing b, .briefing strong { color: var(--cyan-hot); font-weight: 500; }
+.brief-meta { margin-top: 10px; color: var(--ink-3); font-size: 12px; }
+
+/* Gauges */
+.gauge { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; }
+.gauge svg { width: 76px; height: 76px; overflow: visible; }
+.g-val { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+.g-val .state { font-size: 17px; letter-spacing: .06em; }
+.g-sub { color: var(--ink-2); font-size: 12px; }
+.state { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.state[data-s="ok"] { color: var(--ok); } .state[data-s="warn"] { color: var(--warn); } .state[data-s="crit"] { color: var(--crit); } .state[data-s="idle"] { color: var(--ink-2); }
+
+/* Alerts */
+.alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.alert { display: grid; grid-template-columns: 4px 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px 10px 0; background: rgba(4, 8, 15, 0.45); }
+.alert .stripe { align-self: stretch; }
+.alert[data-l="urgent"] .stripe { background: var(--crit); box-shadow: 0 0 10px var(--crit); }
+.alert[data-l="important"] .stripe { background: var(--warn); }
+.alert[data-l="info"] .stripe { background: var(--ink-3); }
+.alert .glyph { font-family: var(--display); text-align: center; padding-top: 1px; }
+.alert[data-l="urgent"] .glyph { color: var(--crit); } .alert[data-l="important"] .glyph { color: var(--warn); } .alert[data-l="info"] .glyph { color: var(--ink-3); }
+.a-title { color: var(--ink); }
+.a-area { font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-right: 8px; }
+.a-act { color: var(--ink-2); font-size: 13px; margin-top: 3px; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12px; cursor: pointer; }
+.toggle input { accent-color: var(--cyan); width: 16px; height: 16px; }
+
+/* Pipeline */
+.stack { display: flex; height: 14px; border: 1px solid var(--line); background: rgba(4,8,15,.6); overflow: hidden; }
+.stack span { display: block; height: 100%; }
+.legend { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; }
+.legend li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); }
+.legend i { width: 10px; height: 10px; display: inline-block; flex: none; }
+.legend b { color: var(--ink); font-weight: 500; margin-left: auto; font-family: var(--display); font-size: 13px; }
+.bars { width: 100%; height: 150px; display: block; margin-top: 18px; overflow: visible; }
+
+/* Prospects */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.f-btn { min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink-2); font-family: var(--display); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.f-btn[aria-pressed="true"] { color: var(--void); background: var(--cyan); border-color: var(--cyan); }
+.table-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; border: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 620px; }
+th { position: sticky; top: 0; background: var(--deck-2); text-align: left; font: 400 11px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); padding: 10px 12px; border-bottom: 1px solid var(--line-strong); }
+td { padding: 9px 12px; border-bottom: 1px solid rgba(98,214,232,.08); vertical-align: top; }
+tr:hover td { background: rgba(98,214,232,.04); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid currentColor; font-family: var(--display); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.muted { color: var(--ink-3); }
+.reply { color: var(--ink-2); font-size: 12px; max-width: 360px; }
+
+/* Lists */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(98,214,232,.08); }
+.rows li:last-child { border-bottom: 0; }
+.rows .k { color: var(--ink-2); min-width: 0; }
+.rows .v { font-family: var(--display); white-space: nowrap; }
+.empty { color: var(--ink-2); padding: 8px 0; }
+.foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--ink-3); font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= LOCK ======================= -->
+<main id="lock">
+  <div class="lock-card">
+    <svg class="lock-ring" viewBox="0 0 180 180" aria-hidden="true">
+      <circle cx="90" cy="90" r="84" fill="none" stroke="rgba(98,214,232,.25)" stroke-width="1"/>
+      <g class="spin"><circle cx="90" cy="90" r="74" fill="none" stroke="#62d6e8" stroke-width="2" stroke-dasharray="2 10"/></g>
+      <g class="spin-r"><circle cx="90" cy="90" r="62" fill="none" stroke="#3b8cff" stroke-width="1.5" stroke-dasharray="60 30 10 30"/></g>
+      <circle cx="90" cy="90" r="44" fill="rgba(98,214,232,.06)" stroke="rgba(98,214,232,.6)" stroke-width="1"/>
+      <path d="M72 102V82h6v6h6v-6h4v6h6v-6h6v20z" fill="#62d6e8"/>
+    </svg>
+    <h1 class="wordmark">JARVIS</h1>
+    <p class="lock-sub">BastionBrief operations console</p>
+    <form id="unlock" autocomplete="off">
+      <label for="pass" class="sr">Passphrase</label>
+      <div class="field">
+        <input id="pass" type="password" placeholder="Passphrase" autocomplete="current-password" required>
+        <button class="btn" id="go" type="submit">Unlock</button>
+      </div>
+      <label class="lock-opts" for="remember"><input id="remember" type="checkbox"> Remember on this device (only your own devices)</label>
+      <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="lock-foot">Data is encrypted with AES-256-GCM and decrypted only on this device.</p>
+  </div>
+</main>
+
+<!-- ======================= CONSOLE ======================= -->
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><span class="wordmark">JARVIS</span><span class="label">BastionBrief ops</span></div>
+      <div class="top-right">
+        <span class="chip" id="overall" data-s="nominal"><span id="overall-glyph">●</span><span id="overall-text">Nominal</span></span>
+        <span class="label">Synced <span id="synced">--</span></span>
+        <span class="clock num" id="clock">--:--</span>
+        <button class="ghost" id="refresh" type="button">Refresh</button>
+        <button class="ghost" id="lockbtn" type="button">Lock</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Core + briefing -->
+      <section class="panel c-12" aria-labelledby="h-brief">
+        <div class="core-wrap">
+          <svg class="core" id="core" viewBox="0 0 300 300" role="img" aria-label="Overall status">
+            <circle cx="150" cy="150" r="146" fill="none" stroke="rgba(98,214,232,.18)"/>
+            <g class="r1"><circle cx="150" cy="150" r="134" fill="none" stroke="#62d6e8" stroke-opacity=".55" stroke-width="2" stroke-dasharray="1 7"/></g>
+            <g class="r2" id="seg-ring"></g>
+            <circle id="core-arc-bg" cx="150" cy="150" r="96" fill="none" stroke="rgba(98,214,232,.12)" stroke-width="8"/>
+            <circle id="core-arc" cx="150" cy="150" r="96" fill="none" stroke="#3df2b0" stroke-width="8" stroke-linecap="butt" transform="rotate(-90 150 150)"/>
+            <circle cx="150" cy="150" r="78" fill="rgba(4,8,15,.85)" stroke="rgba(98,214,232,.35)"/>
+            <text class="core-text" x="150" y="134" font-size="13" fill="#587687" letter-spacing="3">SYSTEM STATUS</text>
+            <text class="core-text" id="core-state" x="150" y="164" font-size="26" letter-spacing="2">NOMINAL</text>
+            <text class="core-text" id="core-counts" x="150" y="190" font-size="12" fill="#8fb3c2">0 urgent · 0 important</text>
+          </svg>
+          <div>
+            <div class="ph"><h2 id="h-brief">Morning briefing</h2><span class="label" id="brief-date"></span></div>
+            <div class="briefing" id="briefing"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gauges -->
+      <section class="panel c-3" aria-label="Website">
+        <div class="ph"><h2>Website</h2></div>
+        <div class="gauge"><svg viewBox="0 0 76 76" id="g-site" aria-hidden="true"></svg>
+          <div><div class="g-val" id="site-val">--</div><div class="g-sub" id="site-sub"></div></div></div>
+      </section>
+      <section class="panel c-3" aria-label="Outreach">
+        <div class="ph"><h2>Outreach</h2></div>
+        <div class="gauge"><svg viewBox="0 0 76 76" id="g-out" aria-hidden="true"></svg>
+          <div><div class="g-val num"><span id="out-val">0</span><span class="muted" id="out-of"> / 0</span></div><div class="g-sub">emails contacted</div></div></div>
+      </section>
+      <section class="panel c-3" aria-label="Inbox">
+        <div class="ph"><h2>Inbox</h2></div>
+        <div class="gauge"><svg viewBox="0 0 76 76" id="g-inbox" aria-hidden="true"></svg>
+          <div><div class="g-val num" id="inbox-val">0</div><div class="g-sub" id="inbox-sub">replies</div></div></div>
+      </section>
+      <section class="panel c-3" aria-label="Threat watch">
+        <div class="ph"><h2>Threat watch</h2></div>
+        <div class="gauge"><svg viewBox="0 0 76 76" id="g-threat" aria-hidden="true"></svg>
+          <div><div class="g-val num" id="threat-val">0</div><div class="g-sub" id="threat-sub">exploits tracked (30 days)</div></div></div>
+      </section>
+
+      <!-- Alerts -->
+      <section class="panel c-7" aria-labelledby="h-alerts">
+        <div class="ph"><h2 id="h-alerts">Alerts</h2>
+          <label class="toggle" for="show-info"><input type="checkbox" id="show-info"> Show info</label></div>
+        <ul class="alerts" id="alerts"></ul>
+      </section>
+
+      <!-- Pipeline -->
+      <section class="panel c-5" aria-labelledby="h-pipe">
+        <div class="ph"><h2 id="h-pipe">Pipeline</h2><span class="label" id="pipe-total"></span></div>
+        <div class="stack" id="stack" role="img" aria-label="Prospects by status"></div>
+        <ul class="legend" id="legend"></ul>
+        <svg class="bars" id="bars" viewBox="0 0 420 150" role="img" aria-label="Emails sent per day, last 14 days"></svg>
+      </section>
+
+      <!-- Prospects -->
+      <section class="panel c-8" aria-labelledby="h-pros">
+        <div class="ph"><h2 id="h-pros">Prospects</h2><span class="label" id="pros-count"></span></div>
+        <div class="filters" id="filters" role="group" aria-label="Filter prospects"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Company</th><th scope="col">Location</th><th scope="col">Pri</th><th scope="col">Via</th><th scope="col">Status</th><th scope="col">Reply</th></tr></thead>
+          <tbody id="pros"></tbody></table></div>
+      </section>
+
+      <!-- Systems -->
+      <section class="panel c-4" aria-labelledby="h-sys">
+        <div class="ph"><h2 id="h-sys">Systems</h2></div>
+        <ul class="rows" id="systems"></ul>
+        <div class="ph" style="margin-top:18px"><h2>Upcoming</h2></div>
+        <ul class="rows" id="reminders"></ul>
+      </section>
+
+      <!-- Threat log -->
+      <section class="panel c-12" aria-labelledby="h-threats">
+        <div class="ph"><h2 id="h-threats">Threat log</h2><span class="label">Client-relevant exploits</span></div>
+        <ul class="rows" id="threats"></ul>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <span>Jarvis · encrypted dashboard · decrypted on this device only</span>
+      <span id="gen"></span>
+    </footer>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DATA_URL = "data.json";
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const COLORS = { ok: "#3df2b0", warn: "#ffb547", crit: "#ff4d5e", cyan: "#62d6e8", blue: "#3b8cff", muted: "#587687", ink2: "#8fb3c2" };
+  const STATUS = {
+    "Not sent":       { c: "#587687", g: "○", group: "waiting" },
+    "Sent":           { c: "#3b8cff", g: "→", group: "contacted" },
+    "Follow-up sent": { c: "#62d6e8", g: "↻", group: "contacted" },
+    "Replied":        { c: "#ffb547", g: "✉", group: "replies" },
+    "Interested":     { c: "#3df2b0", g: "★", group: "replies" },
+    "Do not contact": { c: "#8fb3c2", g: "✕", group: "closed" },
+    "Bounced":        { c: "#ff4d5e", g: "!", group: "closed" },
+  };
+  const LEVEL = { urgent: { g: "◆", label: "Urgent" }, important: { g: "▲", label: "Important" }, info: { g: "·", label: "Info" } };
+  let state = { key: null, data: null, filter: "all", booted: false };
+
+  // ---------- helpers (all data goes in via textContent) ----------
+  function h(tag, attrs = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "text") el.textContent = v; else if (k === "style") el.style.cssText = v; else el.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) el.append(k);
+    return el;
+  }
+  function s(tag, attrs = {}) { const el = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; }
+  const b64 = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+  function ago(iso) {
+    if (!iso) return "--";
+    const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    const hrs = Math.round(m / 60); if (hrs < 48) return hrs + " h ago";
+    return Math.round(hrs / 24) + " days ago";
+  }
+
+  // ---------- crypto ----------
+  async function deriveKey(pass, env) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(env.salt), iterations: env.iter },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  }
+  async function decrypt(key, env) {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(env.iv), additionalData: new TextEncoder().encode(env.aad) }, key, b64(env.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  // Remembered key: a non-extractable CryptoKey kept in IndexedDB (the passphrase itself is never stored).
+  function idb(mode, fn) {
+    return new Promise((res) => {
+      try {
+        const r = indexedDB.open("jarvis-ops", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("k");
+        r.onsuccess = () => { try { const tx = r.result.transaction("k", mode); const st = tx.objectStore("k"); const q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => res(null); } catch { res(null); } };
+        r.onerror = () => res(null);
+      } catch { res(null); }
+    });
+  }
+  const saveKey = (salt, key) => idb("readwrite", (st) => st.put({ salt, key }, "key"));
+  const loadKey = () => idb("readonly", (st) => st.get("key"));
+  const forgetKey = () => idb("readwrite", (st) => st.delete("key"));
+
+  async function fetchEnv() {
+    const r = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (r.status === 404) throw new Error("nodata");
+    if (!r.ok) throw new Error("http");
+    return r.json();
+  }
+
+  // ---------- lock flow ----------
+  const secure = location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  async function start() {
+    if (!secure) {
+      $("lock-msg").textContent = "This page only unlocks over HTTPS. Try again once https://bastionbrief.com works.";
+      $("go").disabled = true; $("pass").disabled = true; return;
+    }
+    if (!crypto.subtle) { $("lock-msg").textContent = "This browser can't decrypt the dashboard."; return; }
+    try {
+      const env = await fetchEnv();
+      const saved = await loadKey();
+      if (saved && saved.salt === env.salt) {
+        try { state.key = saved.key; open(await decrypt(saved.key, env)); return; } catch { await forgetKey(); }
+      }
+    } catch (e) {
+      if (e.message === "nodata") $("lock-msg").textContent = "Jarvis hasn't published dashboard data yet.";
+    }
+    $("pass").focus();
+  }
+  $("unlock").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pass = $("pass").value; if (!pass) return;
+    $("go").disabled = true; $("lock-msg").textContent = "Decrypting…";
+    try {
+      const env = await fetchEnv();
+      const key = await deriveKey(pass, env);
+      const data = await decrypt(key, env);
+      state.key = key;
+      if ($("remember").checked) await saveKey(env.salt, key);
+      $("pass").value = "";
+      open(data);
+    } catch (err) {
+      $("lock-msg").textContent = err.message === "nodata" ? "Jarvis hasn't published dashboard data yet."
+        : err.name === "OperationError" ? "That passphrase didn't unlock the data. Check it and try again."
+        : "Couldn't load the dashboard data. Check your connection and try again.";
+    } finally { $("go").disabled = false; }
+  });
+  $("lockbtn").addEventListener("click", async () => {
+    await forgetKey(); state.key = null; state.data = null;
+    $("app").hidden = true; $("lock").hidden = false; $("lock-msg").textContent = "Locked. The key was removed from this device."; $("pass").focus();
+  });
+  $("refresh").addEventListener("click", () => refresh(true));
+
+  async function refresh(manual) {
+    if (!state.key) return;
+    try {
+      const env = await fetchEnv();
+      const data = await decrypt(state.key, env);
+      if (manual || data.generated_at !== state.data?.generated_at) render(data, false);
+    } catch { /* keep showing the last good data; "Synced" shows its age */ }
+  }
+
+  function open(data) {
+    $("lock").hidden = true; $("app").hidden = false;
+    render(data, !state.booted);
+    state.booted = true;
+  }
+
+  // ---------- render ----------
+  function render(d, boot) {
+    state.data = d;
+    const lv = d.overall || "nominal";
+    const glyph = { nominal: "●", attention: "▲", urgent: "◆" }[lv];
+    const text = { nominal: "Nominal", attention: "Attention", urgent: "Urgent" }[lv];
+    $("overall").dataset.s = lv; $("overall-glyph").textContent = glyph; $("overall-text").textContent = text;
+    $("gen").textContent = "Data generated " + new Date(d.generated_at).toLocaleString();
+    tickSync();
+
+    // Core
+    const urgent = d.findings.filter((f) => f.level === "urgent").length;
+    const important = d.findings.filter((f) => f.level === "important").length;
+    const col = lv === "urgent" ? COLORS.crit : lv === "attention" ? COLORS.warn : COLORS.ok;
+    $("core-state").textContent = text.toUpperCase(); $("core-state").setAttribute("fill", col);
+    $("core-counts").textContent = `${urgent} urgent · ${important} important`;
+    const arc = $("core-arc"), C = 2 * Math.PI * 96;
+    const health = lv === "nominal" ? 1 : lv === "attention" ? 0.62 : 0.28;
+    arc.setAttribute("stroke", col); arc.setAttribute("stroke-dasharray", `${C}`);
+    arc.setAttribute("stroke-dashoffset", `${C * (1 - health)}`);
+    buildSegRing(col);
+
+    // Briefing
+    $("brief-date").textContent = d.briefing_date ? new Date(d.briefing_date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "";
+    renderBriefing(d.briefing || "No briefing yet. Jarvis writes one every morning at 7 AM Eastern.", boot);
+
+    // Gauges
+    const site = d.site.state;
+    const siteMap = { online: ["Online", "ok", 1, "HTTPS valid, all pages up"], "https-pending": ["HTTPS pending", "warn", 0.6, "Loads over HTTP; certificate pending"], down: ["Down", "crit", 0.15, "Site not responding"] };
+    const [sv, ss, sf, sd] = siteMap[site] || ["Unknown", "idle", 0, ""];
+    $("site-val").replaceChildren(h("span", { class: "state", "data-s": ss, text: (ss === "ok" ? "● " : ss === "warn" ? "▲ " : "◆ ") + sv }));
+    $("site-sub").textContent = d.site.domain + " · " + sd;
+    gauge("g-site", sf, COLORS[ss] || COLORS.muted);
+
+    const bs = d.outreach.by_status || {};
+    const contacted = ["Sent", "Follow-up sent", "Replied", "Interested", "Do not contact", "Bounced"].reduce((a, k) => a + (bs[k] || 0), 0);
+    const emailTotal = d.outreach.email_channel || 0;
+    countTo($("out-val"), contacted, boot); $("out-of").textContent = " / " + emailTotal;
+    gauge("g-out", emailTotal ? contacted / emailTotal : 0, COLORS.blue);
+
+    const replies = (bs["Replied"] || 0) + (bs["Interested"] || 0);
+    countTo($("inbox-val"), replies, boot);
+    $("inbox-sub").textContent = d.inbox.connected ? `replies · ${bs["Interested"] || 0} interested` : "inbox not connected";
+    gauge("g-inbox", d.inbox.connected ? (contacted ? Math.min(1, replies / Math.max(contacted, 1)) : 0) : 0, d.inbox.connected ? COLORS.ok : COLORS.muted, !d.inbox.connected);
+
+    countTo($("threat-val"), d.threats.tracked || 0, boot);
+    $("threat-sub").textContent = `tracked (30 days) · ${(d.threats.flagged || []).length} flagged for clients`;
+    gauge("g-threat", Math.min(1, (d.threats.tracked || 0) / 80), COLORS.cyan);
+
+    renderAlerts(); renderPipeline(d); renderProspects(); renderSystems(d); renderThreats(d);
+    if (boot) bootAnimation();
+  }
+
+  function buildSegRing(col) {
+    const g = $("seg-ring"); g.replaceChildren();
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2, r1 = 112, r2 = i % 4 === 0 ? 124 : 118;
+      g.append(s("line", { x1: 150 + Math.cos(a) * r1, y1: 150 + Math.sin(a) * r1, x2: 150 + Math.cos(a) * r2, y2: 150 + Math.sin(a) * r2,
+        stroke: i % 4 === 0 ? col : "rgba(98,214,232,.45)", "stroke-width": i % 4 === 0 ? 2 : 1 }));
+    }
+  }
+
+  function gauge(id, frac, color, dashed) {
+    const el = $(id); el.replaceChildren();
+    const r = 30, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
+    el.append(s("circle", { cx: 38, cy: 38, r: 36, fill: "none", stroke: "rgba(98,214,232,.15)" }));
+    el.append(s("circle", { cx: 38, cy: 38, r, fill: "none", stroke: "rgba(98,214,232,.12)", "stroke-width": 6 }));
+    const arc = s("circle", { cx: 38, cy: 38, r, fill: "none", stroke: color, "stroke-width": 6, "stroke-dasharray": dashed ? "3 5" : `${C}`,
+      "stroke-dashoffset": dashed ? 0 : `${C * (1 - f)}`, transform: "rotate(-90 38 38)", class: "g-arc", "data-c": C, "data-f": f });
+    el.append(arc);
+    const label = s("text", { x: 38, y: 42, "text-anchor": "middle", "font-size": 12, fill: COLORS.ink2, "font-family": "Share Tech Mono, monospace" });
+    label.textContent = dashed ? "--" : Math.round(f * 100) + "%";
+    el.append(label);
+  }
+
+  function countTo(el, n, boot) {
+    if (!boot || reduce || !window.gsap) { el.textContent = String(n); return; }
+    const o = { v: 0 };
+    const tw = gsap.to(o, { v: n, duration: 1.2, ease: "power3.out", onUpdate: () => (el.textContent = String(Math.round(o.v))) });
+    // Safety net: always land on the true number, even if animation frames are paused.
+    setTimeout(() => { tw.kill(); el.textContent = String(n); }, 2500);
+  }
+
+  function renderBriefing(text, boot) {
+    const el = $("briefing"); el.replaceChildren();
+    // Minimal, safe formatting: **bold** spans; everything else is plain text.
+    const frag = document.createDocumentFragment();
+    text.split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) frag.append(h("strong", { text: part.slice(2, -2) }));
+      else frag.append(document.createTextNode(part));
+    });
+    if (!boot || reduce) { el.append(frag); return; }
+    // Typewriter reveal on first boot only
+    el.append(frag);
+    const full = el.textContent.length; let shown = 0;
+    const walker = () => { const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) nodes.push(w.currentNode); return nodes; };
+    const nodes = walker(), originals = nodes.map((n) => n.textContent);
+    nodes.forEach((n) => (n.textContent = ""));
+    const step = () => {
+      shown = Math.min(full, shown + 4); let left = shown;
+      nodes.forEach((n, i) => { const t = originals[i]; n.textContent = t.slice(0, Math.max(0, Math.min(t.length, left))); left -= t.length; });
+      if (shown < full) requestAnimationFrame(step);
+    };
+    setTimeout(step, 450);
+    // Safety net: finish the text even if animation frames are paused.
+    setTimeout(() => { shown = full; nodes.forEach((n, i) => (n.textContent = originals[i])); }, 4000);
+  }
+
+  function renderAlerts() {
+    const d = state.data, showInfo = $("show-info").checked;
+    const list = $("alerts"); list.replaceChildren();
+    const items = d.findings.filter((f) => showInfo || f.level !== "info");
+    if (!items.length) { list.append(h("li", { class: "empty", text: "No urgent or important items. All systems nominal." })); return; }
+    for (const f of items) {
+      const body = h("div", {}, h("div", { class: "a-title" }, h("span", { class: "a-area", text: f.area }), document.createTextNode(f.title)));
+      if (f.action) body.append(h("div", { class: "a-act", text: "→ " + f.action }));
+      list.append(h("li", { class: "alert", "data-l": f.level }, h("span", { class: "stripe", "aria-hidden": "true" }),
+        h("span", { class: "glyph", text: LEVEL[f.level].g, title: LEVEL[f.level].label }), h("span", { class: "sr", text: LEVEL[f.level].label + ": " }), body));
+    }
+  }
+  $("show-info").addEventListener("change", () => state.data && renderAlerts());
+
+  function renderPipeline(d) {
+    const bs = d.outreach.by_status || {}, total = d.outreach.total || 0;
+    $("pipe-total").textContent = total + " prospects";
+    const stack = $("stack"), legend = $("legend"); stack.replaceChildren(); legend.replaceChildren();
+    for (const [name, meta] of Object.entries(STATUS)) {
+      const n = bs[name] || 0;
+      if (n) stack.append(h("span", { style: `width:${(n / total) * 100}%;background:${meta.c}`, title: `${name}: ${n}` }));
+      legend.append(h("li", {}, h("i", { style: `background:${meta.c}` }), document.createTextNode(meta.g + " " + name), h("b", { text: String(n) })));
+    }
+    // 14-day sends bar chart (scale 0..max(8, peak))
+    const svg = $("bars"); svg.replaceChildren();
+    const days = d.outreach.sent_per_day || [], W = 420, H = 150, padL = 26, padB = 22, top = 10;
+    const peak = Math.max(8, ...days.map((x) => x.count)), yMax = Math.ceil(peak / 4) * 4;
+    const y = (v) => top + (H - padB - top) * (1 - v / yMax);
+    for (const t of [0, yMax / 2, yMax]) {
+      svg.append(s("line", { x1: padL, x2: W, y1: y(t), y2: y(t), stroke: "rgba(98,214,232,.12)" }));
+      const tl = s("text", { x: padL - 6, y: y(t) + 4, "text-anchor": "end", "font-size": 10, fill: COLORS.muted, "font-family": "Share Tech Mono, monospace" }); tl.textContent = String(t); svg.append(tl);
+    }
+    const bw = (W - padL) / Math.max(days.length, 1);
+    days.forEach((x, i) => {
+      const bx = padL + i * bw + bw * 0.2, w = bw * 0.6, by = y(x.count), bh = (H - padB) - by;
+      const r = s("rect", { x: bx, y: by, width: w, height: Math.max(bh, x.count ? 1 : 0), fill: x.count ? COLORS.blue : "transparent", class: "bar" });
+      const t = s("title"); t.textContent = `${x.date}: ${x.count} sent`; r.append(t); svg.append(r);
+      if (i % 2 === 1 || days.length <= 7) {
+        const lab = s("text", { x: bx + w / 2, y: H - 6, "text-anchor": "middle", "font-size": 9, fill: COLORS.muted, "font-family": "Share Tech Mono, monospace" });
+        lab.textContent = x.date.slice(5).replace("-", "/"); svg.append(lab);
+      }
+    });
+    const cap = s("text", { x: W, y: 8, "text-anchor": "end", "font-size": 10, fill: COLORS.ink2, "font-family": "Share Tech Mono, monospace" });
+    cap.textContent = "EMAILS SENT / DAY · 14 DAYS"; svg.append(cap);
+  }
+
+  const FILTERS = [["all", "All"], ["waiting", "Waiting"], ["contacted", "Contacted"], ["replies", "Replies"], ["forms", "Contact forms"], ["closed", "Closed"]];
+  function renderProspects() {
+    const d = state.data, f = $("filters");
+    if (!f.childElementCount) {
+      for (const [k, label] of FILTERS) {
+        const b = h("button", { class: "f-btn", type: "button", "aria-pressed": String(k === state.filter), text: label });
+        b.addEventListener("click", () => { state.filter = k; [...f.children].forEach((c) => c.setAttribute("aria-pressed", String(c === b))); renderProspects(); });
+        f.append(b);
+      }
+    }
+    const rows = d.outreach.prospects.filter((p) => {
+      const g = (STATUS[p.status] || {}).group;
+      if (state.filter === "all") return true;
+      if (state.filter === "forms") return p.via !== "email" && p.status === "Not sent";
+      if (state.filter === "waiting") return g === "waiting" && p.via === "email";
+      return g === state.filter;
+    });
+    $("pros-count").textContent = rows.length + " shown";
+    const tb = $("pros"); tb.replaceChildren();
+    if (!rows.length) { tb.append(h("tr", {}, h("td", { colspan: "6", class: "empty", text: "No prospects in this view." }))); return; }
+    for (const p of rows) {
+      const m = STATUS[p.status] || { c: COLORS.muted, g: "·" };
+      tb.append(h("tr", {},
+        h("td", { text: p.company }), h("td", { class: "muted", text: p.city }), h("td", { class: "num", text: p.priority }),
+        h("td", { class: "muted", text: p.via === "email" ? "Email" : "Form" }),
+        h("td", {}, h("span", { class: "pill", style: `color:${m.c}`, text: m.g + " " + p.status })),
+        h("td", { class: "reply", text: p.reply || "" })));
+    }
+  }
+
+  function renderSystems(d) {
+    const ul = $("systems"); ul.replaceChildren();
+    const row = (k, v, st) => ul.append(h("li", {}, h("span", { class: "k", text: k }), h("span", { class: "v state", "data-s": st || "idle", text: v })));
+    const runs = d.runs || [];
+    for (const name of ["Jarvis", "Outreach"]) {
+      const r = runs.find((x) => x.name === name);
+      if (!r) { row(name, "no runs yet", "idle"); continue; }
+      const ok = r.conclusion === "success";
+      row(name, (ok ? "● OK · " : "◆ " + (r.conclusion || "?").toUpperCase() + " · ") + ago(r.at), ok ? "ok" : "crit");
+    }
+    const iss = d.issue || {};
+    const issText = { awaiting_review: "▲ Awaiting review", approved: "● Approved" }[iss.status] || "○ Not generated";
+    row((iss.month || "This month") + " issue", issText, { awaiting_review: "warn", approved: "ok" }[iss.status] || "idle");
+    row("hello@ inbox", d.inbox.connected ? "● Connected" : "○ Not connected", d.inbox.connected ? "ok" : "idle");
+    row("AI spend this month", "$" + (d.ai_cost?.month || 0).toFixed(2), "idle");
+    row("Paying clients", (d.clients?.paying || 0) + " · $" + (d.clients?.mrr || 0) + "/mo", (d.clients?.paying || 0) ? "ok" : "idle");
+    row("Samples sent", String(d.clients?.samples || 0), "idle");
+    const rem = $("reminders"); rem.replaceChildren();
+    if (!(d.reminders || []).length) rem.append(h("li", { class: "empty", text: "Nothing scheduled." }));
+    for (const r of d.reminders || []) {
+      const when = r.days === 0 ? "today" : r.days === 1 ? "tomorrow" : r.days < 0 ? "overdue" : `in ${r.days} days`;
+      rem.append(h("li", {}, h("span", { class: "k", text: r.title }), h("span", { class: "v state", "data-s": r.days <= 2 ? "warn" : "idle", text: when })));
+    }
+  }
+
+  function renderThreats(d) {
+    const ul = $("threats"); ul.replaceChildren();
+    const list = (d.threats.flagged || []).slice().reverse();
+    if (!list.length) { ul.append(h("li", { class: "empty", text: `No client-relevant exploits flagged yet. Watching ${d.threats.tracked || 0} vulnerabilities from CISA's catalog.` })); return; }
+    for (const t of list) {
+      const st = t.level === "urgent" ? "crit" : "warn";
+      ul.append(h("li", {}, h("span", { class: "k" }, h("span", { class: "num", style: "color:var(--cyan-hot);margin-right:10px", text: t.cve }), document.createTextNode(t.name)),
+        h("span", { class: "v state", "data-s": st, text: (st === "crit" ? "◆ " : "▲ ") + t.date })));
+    }
+  }
+
+  // ---------- boot animation (cinematic-gsap-lenis-motion-system skill: one orchestrated moment) ----------
+  function bootAnimation() {
+    if (reduce || !window.gsap) return;
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.from(".top", { y: -12, autoAlpha: 0, duration: 0.6 })
+      .from("#core", { scale: 0.86, autoAlpha: 0, duration: 0.9, transformOrigin: "50% 50%" }, 0.1)
+      .from("#seg-ring line", { autoAlpha: 0, duration: 0.02, stagger: 0.012 }, 0.25)
+      .fromTo("#core-arc", { strokeDashoffset: 2 * Math.PI * 96 }, { strokeDashoffset: () => $("core-arc").getAttribute("stroke-dashoffset"), duration: 1.3, ease: "power4.out" }, 0.4)
+      .from(".grid > .panel", { y: 18, autoAlpha: 0, duration: 0.75, stagger: 0.07 }, 0.2)
+      .add(() => document.querySelectorAll(".g-arc").forEach((a) => {
+        if (a.getAttribute("stroke-dasharray").includes(" ")) return;
+        gsap.fromTo(a, { strokeDashoffset: a.dataset.c }, { strokeDashoffset: a.dataset.c * (1 - a.dataset.f), duration: 1.1, ease: "power4.out" });
+      }), 0.6)
+      .from("#bars .bar", { scaleY: 0, transformOrigin: "50% 100%", duration: 0.6, stagger: 0.03 }, 0.9);
+    // Safety net: if frames aren't being drawn (background tab, throttled device), jump to the
+    // finished state so the console is never left half-revealed. setTimeout still fires without rAF.
+    setTimeout(() => { if (tl.progress() < 1) tl.progress(1); gsap.getTweensOf(".g-arc").forEach((t) => t.progress(1)); }, 2500);
+  }
+
+  // ---------- clock + sync age + auto refresh ----------
+  function tickClock() { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+  function tickSync() {
+    if (!state.data) return;
+    const el = $("synced"); el.textContent = ago(state.data.generated_at);
+    const hrs = (Date.now() - new Date(state.data.generated_at).getTime()) / 3600000;
+    el.classList.toggle("stale", hrs > 4);
+    el.title = hrs > 4 ? "Jarvis normally updates every 3 hours; this data is older than that." : "";
+  }
+  tickClock(); setInterval(() => { tickClock(); tickSync(); }, 30000);
+  setInterval(() => refresh(false), 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
+
+  start();
+})();
+</script>
+</body>
+</html>
