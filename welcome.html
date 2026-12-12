@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Welcome | BastionBrief</title>
+<meta name="description" content="Thanks for subscribing to BastionBrief.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .welcome { max-width: 720px; padding: 72px 0 112px; }
+  .welcome h1 { font-family: var(--serif); font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -0.03em; margin: 16px 0 16px; }
+  .welcome h1 em { font-style: italic; color: var(--signal-text); }
+  .welcome > p { color: var(--ink-2); font-size: 1.125rem; }
+  .steps { list-style: none; margin: 40px 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .steps li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+  .steps .n { font-family: var(--mono); color: var(--signal-text); font-weight: 500; }
+  .steps h2 { font-size: 1.0625rem; font-weight: 600; }
+  .steps p { color: var(--ink-2); margin-top: 4px; }
+  .welcome .actions { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="container nav" aria-label="Main">
+    <a class="brand" href="./" aria-label="BastionBrief home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor"/><path d="M7 25V11h4v4h3.5v-4h3v4H21v-4h4v14z" fill="#F2622A"/></svg>
+      <span>BastionBrief</span>
+    </a>
+    <a class="btn btn--line btn--sm" href="./">Back to home</a>
+  </nav>
+</header>
+<main class="container welcome" id="main">
+  <p class="kicker">Subscription confirmed</p>
+  <h1>You're in. Welcome to <em>BastionBrief</em>.</h1>
+  <p>Thanks for subscribing. Your receipt is on its way from Stripe, and here's what happens next.</p>
+
+  <ol class="steps">
+    <li><span class="n">01</span><div><h2>We confirm your brand</h2><p>If we don't have your logo, colors and contact details yet, we'll email you within one business day to collect them.</p></div></li>
+    <li><span class="n">02</span><div><h2>Your issue arrives in the first week of the month</h2><p>A finished, branded HTML email lands in your inbox, ready to review and send to every client.</p></div></li>
+    <li><span class="n">03</span><div><h2>Manage billing anytime</h2><p>Update your card, download invoices, switch plans or cancel from your billing page. Cancelling takes effect at the end of the month you've paid for.</p></div></li>
+  </ol>
+
+  <div class="actions">
+    <a class="btn btn--signal" href="mailto:hello@bastionbrief.com?subject=New%20subscriber%20-%20my%20brand%20details">Send us your logo</a>
+    <a class="link-arrow" href="https://billing.stripe.com/p/login/eVq5kwcYX1Nr8gGazK04800" rel="noopener">Manage your subscription</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-row">
+    <p class="mono">&copy; 2026 BastionBrief · 1001 Fischer Blvd, Ste 3 PMB 1107, Toms River, NJ 08753</p>
+    <p class="mono"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@bastionbrief.com">hello@bastionbrief.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
