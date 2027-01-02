@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src 'self'; connect-src 'self'; form-action https://buttondown.com; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>BastionBrief | White-label security newsletters for MSPs</title>
+<meta name="description" content="A plain-English cybersecurity newsletter, written every month under your MSP's brand. Built from actively exploited threats and reviewed by a security professional.">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://bastionbrief.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BastionBrief | White-label security newsletters for MSPs">
+<meta property="og:description" content="Your clients should hear about threats from you first.">
+<meta property="og:url" content="https://bastionbrief.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>(function(d){if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){d.documentElement.classList.add("has-motion");setTimeout(function(){if(!window.gsap||!window.ScrollTrigger){d.documentElement.classList.remove("has-motion")}},3500)}})(document);</script>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="currentColor"/><path d="M7 25V11h4v4h3.5v-4h3v4H21v-4h4v14z" fill="#F2622A"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="container nav" aria-label="Main">
+    <a class="brand" href="#top" aria-label="BastionBrief home">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <span>BastionBrief</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#issue">The issue</a></li>
+      <li><a href="#how">Process</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#free">Free edition</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn--ink btn--sm" href="#pricing">Start free month</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+    <div class="container">
+      <div class="masthead-line" data-hero-line>
+        <p class="kicker">Security briefings for <b>MSPs</b></p>
+        <p class="kicker hide-sm">Issued monthly · White-label · Expert-reviewed</p>
+      </div>
+      <h1 id="hero-title" data-motion-text>Your clients should hear about threats <em>from you</em> first.</h1>
+      <div class="hero-grid">
+        <p class="hero-lede" data-hero-after>BastionBrief writes a plain-English security newsletter every month, under your MSP's name. You review it, hit send, and stay the expert your clients turn to when the headlines get scary.</p>
+        <div class="hero-actions" data-hero-after>
+          <a class="btn btn--signal" data-magnetic href="#pricing">
+            Start your free month <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="link-arrow" href="#issue">Read an example</a>
+          <p class="note mono">First month free · No card needed · Cancel anytime</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Threat ledger -->
+  <section class="ledger" aria-labelledby="ledger-title">
+    <div class="container ledger-inner">
+      <div class="ledger-count">
+        <strong data-count="44">44</strong>
+        <p id="ledger-title">vulnerabilities confirmed as actively exploited in the 30 days to December 1, 2026.</p>
+      </div>
+      <div>
+        <table>
+          <caption>A few from the list · CISA Known Exploited Vulnerabilities</caption>
+          <thead>
+            <tr><th scope="col">CVE</th><th scope="col">Affects</th><th scope="col" class="hide-sm">Added</th></tr>
+          </thead>
+          <tbody data-reveal-group>
+            <tr data-reveal-item><td>CVE-2024-10441</td><td>Office file servers (Synology) targeted by ransomware gangs <span class="tag tag--rw">ransomware</span></td><td class="hide-sm">Nov 18</td></tr>
+            <tr data-reveal-item><td>CVE-2026-19868</td><td>SonicWall remote access: a way around multi-factor login</td><td class="hide-sm">Nov 06</td></tr>
+            <tr data-reveal-item><td>CVE-2026-124194</td><td>Microsoft Outlook flaw makes fake emails more convincing</td><td class="hide-sm">Nov 10</td></tr>
+            <tr data-reveal-item><td>CVE-2024-27834</td><td>Apple iPhones, iPads and Macs need their latest updates</td><td class="hide-sm">Nov 04</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ledger-foot" data-reveal>Your clients won't read this list. They will read a short email from you that tells them which ones matter and what you're doing about it.</p>
+    </div>
+  </section>
+
+  <!-- The issue -->
+  <section class="section" id="issue" aria-labelledby="issue-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker" data-rule>01 · The issue</p>
+        <div>
+          <h2 id="issue-title" data-motion-text>One email a month. Three minutes to read.</h2>
+          <p>This is the real December 2026 issue, reviewed and approved. Your name and logo replace the placeholder. Scroll through it.</p>
+        </div>
+      </div>
+      <div class="specimen">
+        <ol class="notes" data-reveal-group>
+          <li data-reveal-item><div><h3>Your brand, not ours</h3><p>Your name, logo, colors and phone number. BastionBrief never appears.</p></div></li>
+          <li data-reveal-item><div><h3>Only what matters</h3><p>Three or four threats picked for small businesses and the products you support.</p></div></li>
+          <li data-reveal-item><div><h3>Written for owners</h3><p>Business impact in plain English, with one clear thing to do.</p></div></li>
+          <li data-reveal-item><div><h3>Replies come to you</h3><p>Every issue ends with your call to action, so it starts conversations.</p></div></li>
+        </ol>
+        <div>
+          <div class="sheet" data-reveal>
+            <div class="sheet-bar" aria-hidden="true"><span>From: Your MSP Name</span><span>Dec 2026</span></div>
+            <iframe src="sample-issue.html" title="Example BastionBrief newsletter issue, December 2026" loading="lazy"></iframe>
+          </div>
+          <p class="specimen-foot"><a class="link-arrow" href="sample-issue.html" target="_blank" rel="noopener">Open the full example in a new tab</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="section" aria-labelledby="why-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker" data-rule>02 · Why MSPs send it</p>
+        <h2 id="why-title" data-motion-text>The newsletter you keep meaning to write.</h2>
+      </div>
+      <div class="columns" data-reveal-group>
+        <article data-reveal-item>
+          <p class="num">01</p>
+          <h3>Clients see the work you do behind the scenes.</h3>
+          <p>Patching and monitoring are invisible when they work. A monthly briefing makes your value visible.</p>
+        </article>
+        <article data-reveal-item>
+          <p class="num">02</p>
+          <h3>Every issue opens a conversation.</h3>
+          <p>A threat that hits their tools is the natural moment to talk about MFA, backups or an upgrade.</p>
+        </article>
+        <article data-reveal-item>
+          <p class="num">03</p>
+          <h3>It costs your team zero hours.</h3>
+          <p>No research, writing or design. A finished HTML email arrives ready for your usual sending tool.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker" data-rule>03 · Process</p>
+        <h2 id="how-title" data-motion-text>Ten minutes to set up. Then it just arrives.</h2>
+      </div>
+      <ol class="timeline" data-reveal-group>
+        <li data-reveal-item><p class="when">Once</p><h3>Share your brand</h3><p>Logo, colors, contact details and the products you support.</p></li>
+        <li data-reveal-item><p class="when">All month</p><h3>We track exploits</h3><p>Newly confirmed attacks are matched to your clients' tech stack.</p></li>
+        <li data-reveal-item><p class="when">Month end</p><h3>We write and review</h3><p>Drafted in your voice, then checked for accuracy by a security professional.</p></li>
+        <li data-reveal-item><p class="when">First week</p><h3>You hit send</h3><p>Your issue lands in your inbox, ready to send to every client.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker" data-rule>04 · Pricing</p>
+        <div>
+          <h2 id="pricing-title" data-motion-text>One flat price. Unlimited clients.</h2>
+          <p>Send it to every client you have for the same monthly price. Your first month is free, and no card is needed to start.</p>
+        </div>
+      </div>
+      <div class="plans" data-reveal-group>
+        <article data-reveal-item class="plan" aria-labelledby="plan-essentials">
+          <div class="plan-top"><h3 id="plan-essentials">Essentials</h3></div>
+          <div class="price"><strong>$129</strong><span>USD / month</span></div>
+          <p>A professional monthly newsletter, done for you.</p>
+          <ul>
+            <li>Monthly white-label newsletter</li>
+            <li>Your logo, colors and contact details</li>
+            <li>Threats matched to the products you support</li>
+            <li>Security-professional review on every issue</li>
+            <li>Unlimited recipients</li>
+          </ul>
+          <a class="btn btn--line" href="https://buy.stripe.com/4gMdR2bUT2Rv40q23e04802" rel="noopener">Start your free month</a>
+          <p class="plan-sub">Already had your free month? <a class="link-arrow" href="https://buy.stripe.com/eVq5kwcYX1Nr8gGazK04800" rel="noopener">Subscribe now <span class="sr-only">to Essentials</span></a></p>
+        </article>
+        <article data-reveal-item class="plan plan--pro" aria-labelledby="plan-pro">
+          <div class="plan-top"><h3 id="plan-pro">Pro</h3><span class="flag">Best value</span></div>
+          <div class="price"><strong>$349</strong><span>USD / month</span></div>
+          <p>Stay in front of clients all month long.</p>
+          <ul>
+            <li>Everything in Essentials</li>
+            <li>Alert emails within 24 hours of a major exploited vulnerability</li>
+            <li>4 branded LinkedIn posts per month</li>
+            <li>Priority support</li>
+          </ul>
+          <a class="btn btn--signal" data-magnetic href="https://buy.stripe.com/14AaEQf752Rv1SiazK04803" rel="noopener">Start your free month <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <p class="plan-sub">Already had your free month? <a class="link-arrow" href="https://buy.stripe.com/9B6dR2gb977L9kK5fq04801" rel="noopener">Subscribe now <span class="sr-only">to Pro</span></a></p>
+        </article>
+      </div>
+      <p class="plans-foot mono">No contracts · No setup fees · Secure checkout by Stripe · <a href="terms.html#billing">Billing &amp; refund terms</a> · <a href="https://billing.stripe.com/p/login/eVq5kwcYX1Nr8gGazK04800" rel="noopener">Manage your subscription</a></p>
+    </div>
+  </section>
+
+  <!-- Free edition -->
+  <section class="section free" id="free" aria-labelledby="free-title">
+    <div class="container free-grid">
+      <div class="section-head">
+        <p class="kicker" data-rule>05 · Free edition</p>
+        <div>
+          <h2 id="free-title" data-motion-text>Not an MSP? Get it for yourself.</h2>
+          <p>The same monthly briefing, written for everyday people instead of IT departments. Free.</p>
+        </div>
+      </div>
+      <form class="signup" id="signup" data-reveal novalidate data-endpoint="https://buttondown.com/api/emails/embed-subscribe/bastionbrief">
+        <label for="signup-email">Your email</label>
+        <div class="signup-row">
+          <input id="signup-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="signup-help signup-msg">
+          <button type="submit">Subscribe free</button>
+        </div>
+        <p class="signup-help" id="signup-help">By subscribing, you agree to receive one email a month from BastionBrief and to our <a href="privacy.html">privacy policy</a>. Unsubscribe anytime. We never sell your address.</p>
+        <p class="signup-msg" id="signup-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker" data-rule>06 · Questions</p>
+        <h2 id="faq-title" data-motion-text>What MSPs ask us.</h2>
+      </div>
+      <div class="faq" data-reveal-group>
+        <details data-reveal-item>
+          <summary>Is it really white-label?</summary>
+          <p>Yes. The newsletter carries only your name, logo, colors and contact details. BastionBrief is never mentioned, so your clients see it as coming from you.</p>
+        </details>
+        <details data-reveal-item>
+          <summary>Where does the content come from?</summary>
+          <p>Each issue starts from CISA's Known Exploited Vulnerabilities catalog, the US government's list of flaws attackers are actively using. We pick the ones that affect small businesses and the products you support.</p>
+        </details>
+        <details data-reveal-item>
+          <summary>Who writes it? Is it AI?</summary>
+          <p>AI drafts each issue from the source data. A security professional then reviews every one for accuracy and tone before it reaches you. That's how we keep the price low and the quality high.</p>
+        </details>
+        <details data-reveal-item>
+          <summary>Can I edit an issue before I send it?</summary>
+          <p>Yes. You get a standard HTML email that you can paste into your email platform and change however you like.</p>
+        </details>
+        <details data-reveal-item>
+          <summary>How do I send it to my clients?</summary>
+          <p>Use whatever you already have, such as Mailchimp, Constant Contact, HubSpot or Microsoft 365. The email is designed to display well in Outlook, Gmail and on phones, and you can preview it in your own tool before you send.</p>
+        </details>
+        <details data-reveal-item>
+          <summary>Is there a contract?</summary>
+          <p>No. It's month-to-month, and you can cancel anytime from your billing page or with one email. Your first month is free and needs no card, so you see a real issue before you pay anything.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="container">
+      <h2 id="closing-title" data-motion-text>See this month's issue with <em>your</em> name on it.</h2>
+      <p>Start your free month in two minutes, with no card. Send us your logo and we'll send back a finished, branded issue you can review before you pay anything.</p>
+      <a class="btn btn--signal" data-magnetic href="#pricing">
+        Start your free month <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <p class="closing-alt">Questions first? <a href="mailto:hello@bastionbrief.com">hello@bastionbrief.com</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <p class="mono">&copy; <span id="year">2026</span> BastionBrief · 1001 Fischer Blvd, Ste 3 PMB 1107, Toms River, NJ 08753</p>
+    <p class="mono"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@bastionbrief.com">hello@bastionbrief.com</a></p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous" defer></script>
+<script src="main.js" defer></script>
+<script src="motion.js" defer></script>
+</body>
+</html>
